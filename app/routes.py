@@ -5,6 +5,7 @@ import joblib
 import pandas as pd
 
 from flask import Blueprint, jsonify, current_app, request
+from flask_login import login_required, current_user
 
 from app.database import get_user_recommendations
 from app.data_preprocessing import build_feature_tokens, get_connection
@@ -86,7 +87,6 @@ def get_candidate_destinations(region_codes=None):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(query, params)
-
             records = cursor.fetchall()
 
             columns = [
@@ -190,8 +190,15 @@ def select_balanced_recommendations(
 
 
 @api.get("/recommendations/<int:user_id>")
+@login_required
 def recommendations(user_id):
-    """Return previously saved recommendations for a user."""
+    """Return recommendations belonging to the logged-in user."""
+
+    if int(current_user.id) != user_id:
+        return jsonify({
+            "success": False,
+            "message": "You are not authorized to access these recommendations."
+        }), 403
 
     try:
         results = get_user_recommendations(user_id)
@@ -213,7 +220,6 @@ def recommendations(user_id):
         }), 200
 
     except Exception:
-
         current_app.logger.exception(
             "Failed to retrieve recommendations."
         )
@@ -225,6 +231,7 @@ def recommendations(user_id):
 
 
 @api.post("/recommendations")
+@login_required
 def recommend_from_preferences():
     """Generate recommendations directly from website preferences."""
 
@@ -384,7 +391,6 @@ def recommend_from_preferences():
         }), 200
 
     except Exception:
-
         current_app.logger.exception(
             "Failed to generate recommendations from preferences."
         )
@@ -396,6 +402,7 @@ def recommend_from_preferences():
 
 
 @api.post("/surprise")
+@login_required
 def surprise_destination():
     """Return a random destination that has not been shown before."""
 
@@ -462,7 +469,6 @@ def surprise_destination():
         }), 200
 
     except Exception:
-
         current_app.logger.exception(
             "Failed to generate a surprise destination."
         )
@@ -473,9 +479,8 @@ def surprise_destination():
         }), 500
 
 
-
-
 @api.get("/destinations/map")
+@login_required
 def get_map_destinations():
     """Return destinations with coordinates and primary images."""
 
@@ -538,10 +543,9 @@ def get_map_destinations():
             "success": True,
             "count": len(result),
             "destinations": result
-        }), 200
+        }), 200 
 
     except Exception:
-
         current_app.logger.exception(
             "Failed to retrieve map destinations."
         )

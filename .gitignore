@@ -16,3 +16,5 @@ data/geonames/*
 !data/geonames/coordinate_matches.csv
 !data/geonames/coordinate_unmatched.csv
 !data/geonames/coordinate_ambiguous.csv
+
+*.dump

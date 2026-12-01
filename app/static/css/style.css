@@ -4121,3 +4121,121 @@ a,
         padding-right: 22px;
     }
 }
+
+/* AUTHENTICATION PAGES */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #e9fff8, #a9fff0, #087f91);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 15px 45px rgba(6, 70, 83, 0.18);
+}
+
+.auth-card h1 {
+    color: #064653;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.auth-card > p {
+    color: #527780;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.auth-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.auth-card label {
+    color: #064653;
+    font-weight: 600;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #c8e8e2;
+    border-radius: 10px;
+    font: inherit;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #19b9ad;
+    box-shadow: 0 0 0 3px rgba(25, 185, 173, 0.12);
+}
+
+.auth-card button {
+    margin-top: 12px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #087f91;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-card button:hover {
+    background: #064653;
+}
+
+.auth-card .auth-footer {
+    margin-top: 25px;
+    margin-bottom: 0;
+    text-align: center;
+}
+
+.auth-footer a {
+    color: #087f91;
+    font-weight: 700;
+}
+
+.auth-message {
+    padding: 10px;
+    border-radius: 8px;
+    background: #e9fff8;
+    color: #064653;
+    margin-bottom: 12px;
+}
+/* Logout Button */
+.logout-form {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.logout-button {
+    background: transparent;
+    border: 1px solid rgba(220, 199, 162, 0.45);
+    color: #fffdf8;
+    padding: 13px 18px;
+    border-radius: 2px;
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.logout-button:hover {
+    background: #d2b98f;
+    color: #172b3a;
+    border-color: #d2b98f;
+}
+

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Smart Travel — Wonders of the World</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -365,23 +365,36 @@
             rgba(12, 27, 39, .38),
             transparent 55%) !important;
 }
+/* ================================
+   NAVIGATION
+================================ */
 
-/* NAVIGATION */
 .topbar {
     min-height: 88px !important;
     padding: 0 7% !important;
     background: rgba(15, 31, 43, .48) !important;
     border-bottom: 1px solid rgba(255, 253, 248, .18) !important;
     backdrop-filter: blur(16px) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 28px !important;
 }
 
+/* BRAND */
 .brand {
     font-family: "DM Sans", sans-serif !important;
     font-size: 16px !important;
     letter-spacing: 3px !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
 }
 
+/* NAVIGATION LINKS */
 .navigation {
+    display: flex !important;
+    align-items: center !important;
     gap: 38px !important;
 }
 
@@ -389,10 +402,161 @@
     font-family: "DM Sans", sans-serif !important;
     font-size: 12px !important;
     letter-spacing: .3px !important;
+    text-decoration: none !important;
+    transition: color .25s ease !important;
+    white-space: nowrap !important;
 }
 
 .navigation a:hover {
     color: #d6bd91 !important;
+}
+
+/* LANGUAGE SWITCHER */
+.language-switcher {
+    background: transparent !important;
+    border: none !important;
+    color: #fffdf8 !important;
+    font-family: "DM Sans", sans-serif !important;
+    font-size: 11px !important;
+    letter-spacing: 1px !important;
+    cursor: pointer !important;
+    margin-left: auto !important;
+}
+
+/* LOGIN & SIGN UP CONTAINER */
+.auth-links {
+    display: flex !important;
+    align-items: center !important;
+    gap: 22px !important;
+    white-space: nowrap !important;
+}
+
+/* AUTH LINKS */
+.auth-links a {
+    font-family: "DM Sans", sans-serif !important;
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+    text-decoration: none !important;
+    color: #fffdf8 !important;
+    transition: all .25s ease !important;
+}
+
+/* LOGIN */
+.login-link {
+    opacity: .85 !important;
+}
+
+.login-link:hover {
+    opacity: 1 !important;
+    color: #d6bd91 !important;
+}
+
+/* SIGN UP BUTTON */
+.signup-link {
+    padding: 12px 20px !important;
+    border: 1px solid rgba(214, 189, 145, .65) !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    color: #fffdf8 !important;
+    transition: all .25s ease !important;
+}
+
+.signup-link:hover {
+    background: #d6bd91 !important;
+    color: #122532 !important;
+    border-color: #d6bd91 !important;
+}
+
+/* LOGOUT FORM */
+.logout-form {
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* LOGOUT BUTTON */
+.logout-button {
+    font-family: "DM Sans", sans-serif !important;
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+    padding: 12px 20px !important;
+
+    background: transparent !important;
+    border: 1px solid rgba(214, 189, 145, .65) !important;
+    border-radius: 2px !important;
+
+    color: #fffdf8 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+
+    transition: all .25s ease !important;
+}
+
+.logout-button:hover {
+    background: #d6bd91 !important;
+    color: #122532 !important;
+    border-color: #d6bd91 !important;
+}
+
+/* START EXPLORING BUTTON */
+.nav-cta {
+    white-space: nowrap !important;
+}
+
+/* TABLET */
+@media (max-width: 1000px) {
+    .topbar {
+        gap: 18px !important;
+        padding: 0 4% !important;
+    }
+
+    .navigation {
+        gap: 20px !important;
+    }
+
+    .auth-links {
+        gap: 15px !important;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+    .topbar {
+        min-height: 75px !important;
+        padding: 0 5% !important;
+        gap: 12px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .brand {
+        font-size: 13px !important;
+        letter-spacing: 2px !important;
+    }
+
+    .navigation {
+        gap: 14px !important;
+    }
+
+    .navigation a {
+        font-size: 10px !important;
+    }
+
+    .auth-links {
+        gap: 12px !important;
+    }
+
+    .auth-links a {
+        font-size: 10px !important;
+    }
+
+    .signup-link {
+        padding: 9px 12px !important;
+    }
+
+    .logout-button {
+        padding: 9px 12px !important;
+        font-size: 10px !important;
+    }
 }
 
 /* HERO CONTENT */
@@ -764,7 +928,7 @@
     <header class="topbar">
 
         <a href="#" class="brand">
-            <span class="brand-symbol">✧</span>
+            <span class="brand-symbol">✦</span>
             <span>SMART<span class="brand-light">TRAVEL</span></span>
         </a>
 
@@ -775,14 +939,26 @@
             <a href="#about">About</a>
         </nav>
 
-        <select id="languageSwitcher" aria-label="Select language" class="language-switcher">
-            <option value="en">EN</option>
-            <option value="tr">TR</option>
-        </select>
+       {% if current_user.is_authenticated %}
+    <form action="{{ url_for('auth.logout') }}" method="POST" class="logout-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="logout-button">Log out ↗</button>
+    </form>
+{% else %}
+    <div class="auth-links">
+        <a href="{{ url_for('auth.login') }}" class="login-link">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="signup-link">Sign up</a>
+    </div>
+{% endif %}
 
         <a href="#journeys" class="nav-cta">
             Start exploring <span>↗</span>
         </a>
+
+        <select id="languageSwitcher" aria-label="Select language" class="language-switcher">
+            <option value="en">EN</option>
+            <option value="tr">TR</option>
+        </select>
 
     </header>
 
@@ -828,9 +1004,9 @@
         </p>
 
         <a href="#journeys" class="hero-button">
-            Plan your journey
-            <span>↗</span>
-        </a>
+    Plan your journey
+    <span>↗</span>
+</a>
 
         <div class="hero-note">
             <span class="note-star">✦</span>
@@ -852,7 +1028,7 @@
 
         <div class="carousel-heading">
             <span>CURATED DESTINATIONS</span>
-            <span class="carousel-count">01 — 08</span>
+            <span class="carousel-count">01 / 08</span>
         </div>
 
         <div class="destination-cards">
@@ -948,8 +1124,8 @@
         </div>
 
         <div class="carousel-controls">
-            <button class="carousel-arrow" type="button" aria-label="Previous destinations">←</button>
-            <button class="carousel-arrow" type="button" aria-label="Next destinations">→</button>
+            <button class="carousel-arrow" type="button" aria-label="Previous destinations">‹</button>
+            <button class="carousel-arrow" type="button" aria-label="Next destinations">›</button>
         </div>
 
     </section>
@@ -999,7 +1175,7 @@
 
         <article class="experience-option">
             <span class="option-number">01</span>
-            <div class="option-symbol">⌖</div>
+            <div class="option-symbol">✦</div>
             <h3>Find My Destination</h3>
             <p>
                 Tell us what you love and discover destinations
@@ -1010,7 +1186,7 @@
 
         <article class="experience-option surprise-option">
             <span class="option-number">02</span>
-            <div class="option-symbol">✧</div>
+            <div class="option-symbol">✦</div>
             <h3>Surprise Me!</h3>
             <p>
                 Leave the planning behind. Let a random destination
@@ -1114,49 +1290,49 @@
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="0">
-                    <span class="choice-icon">☼</span>
+                    <span class="choice-icon">🏖️</span>
                     <span class="choice-text" data-en="Beach" data-tr="Plaj">Beach</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="1">
-                    <span class="choice-icon">⌁</span>
+                    <span class="choice-icon">🧭</span>
                     <span class="choice-text" data-en="Adventure" data-tr="Macera">Adventure</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="2">
-                    <span class="choice-icon">❋</span>
+                    <span class="choice-icon">🌿</span>
                     <span class="choice-text" data-en="Nature" data-tr="Doğa">Nature</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="3">
-                    <span class="choice-icon">⌂</span>
+                    <span class="choice-icon">🏛️</span>
                     <span class="choice-text" data-en="Culture" data-tr="Kültür">Culture</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="4">
-                    <span class="choice-icon">♫</span>
+                    <span class="choice-icon">🌙</span>
                     <span class="choice-text" data-en="Nightlife" data-tr="Gece hayatı">Nightlife</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="5">
-                    <span class="choice-icon">▤</span>
+                    <span class="choice-icon">🏺</span>
                     <span class="choice-text" data-en="History" data-tr="Tarih">History</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="6">
-                    <span class="choice-icon">◇</span>
+                    <span class="choice-icon">🛍️</span>
                     <span class="choice-text" data-en="Shopping" data-tr="Alışveriş">Shopping</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="experience_preferences" value="7">
-                    <span class="choice-icon">✧</span>
+                    <span class="choice-icon">🍽️</span>
                     <span class="choice-text" data-en="Cuisine" data-tr="Yerel mutfak">Cuisine</span>
                 </label>
 
@@ -1179,49 +1355,49 @@
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="0">
-                    <span class="choice-icon">▦</span>
+                    <span class="choice-icon">🏙️</span>
                     <span class="choice-text" data-en="Urban" data-tr="Şehir">Urban</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="1">
-                    <span class="choice-icon">⌂</span>
+                    <span class="choice-icon">🌾</span>
                     <span class="choice-text" data-en="Rural" data-tr="Kırsal">Rural</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="2">
-                    <span class="choice-icon">≈</span>
+                    <span class="choice-icon">🌊</span>
                     <span class="choice-text" data-en="Sea" data-tr="Deniz">Sea</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="3">
-                    <span class="choice-icon">△</span>
+                    <span class="choice-icon">⛰️</span>
                     <span class="choice-text" data-en="Mountain" data-tr="Dağ">Mountain</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="4">
-                    <span class="choice-icon">◌</span>
+                    <span class="choice-icon">🏞️</span>
                     <span class="choice-text" data-en="Lake" data-tr="Göl">Lake</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="5">
-                    <span class="choice-icon">☀</span>
+                    <span class="choice-icon">🏜️</span>
                     <span class="choice-text" data-en="Desert" data-tr="Çöl">Desert</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="6">
-                    <span class="choice-icon">⌁</span>
+                    <span class="choice-icon">🌅</span>
                     <span class="choice-text" data-en="Plains" data-tr="Ovalar">Plains</span>
                 </label>
 
                 <label class="choice-card">
                     <input type="checkbox" name="scenery_preferences" value="7">
-                    <span class="choice-icon">♧</span>
+                    <span class="choice-icon">🌴</span>
                     <span class="choice-text" data-en="Jungle" data-tr="Orman">Jungle</span>
                 </label>
 
@@ -1446,7 +1622,7 @@
 <footer>
 
     <a href="#" class="brand">
-        <span class="brand-symbol">✧</span>
+        <span class="brand-symbol">✦</span>
         <span>SMART<span class="brand-light">TRAVEL</span></span>
     </a>
 
@@ -1553,7 +1729,7 @@ const translations = {
         findTitle: "Bana Destinasyon Bul",
         findDescription: "Sevdiğin şeyleri anlat ve seyahat tercihlerine göre seçilen destinasyonları keşfet.",
         findLink: "Sana uygun yeri keşfet",
-        surpriseTitle: "Beni Şaşırt!",
+        surpriseTitle: "Beni şaşırt!",
         surpriseDescription: "Planlamayı bir kenara bırak. Rastgele bir destinasyon bir sonraki macerana ilham versin.",
         surpriseLink: "Beni bir yere götür",
         closingEyebrow: "DÜNYA SENİ BEKLİYOR",
@@ -1562,7 +1738,7 @@ const translations = {
         closingLink: "Smart Travel'ı Keşfet",
         creatorEyebrow: "PROJENİN ARKASINDA",
         creatorTitle: 'Yaratıcıyla <em>Tanış.</em>',
-        creatorRole: "Bilgisayar Mühendisliği Öğrencisi",
+        creatorRole: "Bilgisayar Mühendisliği öğrencisi",
         creatorP1: "Merhaba, ben Ceren! Teknolojiye, yazılım geliştirmeye ve yeni yerler keşfetmeye ilgi duyan bir Bilgisayar Mühendisliği öğrencisiyim.",
         creatorP2: "Smart Travel; veritabanı teknolojilerini, makine öğrenmesini ve dünyayı keşfetme tutkumu bir araya getirmek için geliştirdiğim bir proje.",
         creatorLink: "GitHub projesini incele",
@@ -1896,8 +2072,9 @@ document.getElementById("preferenceForm").addEventListener("submit", async funct
         const response = await fetch("/api/recommendations", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
-            },
+    "Content-Type": "application/json",
+    "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').content
+},
             body: JSON.stringify(preferences)
         });
 
@@ -2047,8 +2224,9 @@ surpriseButton.addEventListener("click", async function(event) {
         const response = await fetch("/api/surprise", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
-            },
+    "Content-Type": "application/json",
+    "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').content
+},
             body: JSON.stringify({
                 excluded_ids: Array.from(shownSurpriseIds)
             })

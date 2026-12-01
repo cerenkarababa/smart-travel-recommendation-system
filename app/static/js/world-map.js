@@ -1,4 +1,3 @@
-
 (() => {
 
     const regionNames = {
@@ -34,6 +33,7 @@
             license: "License",
             viewSource: "View original photo"
         },
+
         tr: {
             eyebrow: "DÜNYAYI KEŞFET",
             title: "Destinasyonları keşfet.",
@@ -65,11 +65,83 @@
             scrollWheelZoom: false
         }).setView([25, 10], 2);
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 18
-        }).addTo(worldMap);
+        // Temel harita
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }
+        ).addTo(worldMap);
 
+        // Ülke sınırlarını yükle
+        fetch(
+            "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"
+        )
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Country data could not be loaded.");
+                }
+
+                return response.json();
+            })
+            .then(geojson => {
+
+                const countriesLayer = L.geoJSON(geojson, {
+
+                    style: {
+                        color: "#ffffff",
+                        weight: 1.2,
+                        opacity: 0.9,
+                        fillColor: "#f3eee6",
+                        fillOpacity: 0.08
+                    },
+
+                    onEachFeature: (feature, layer) => {
+
+                        const countryName =
+                            feature.properties.ADMIN ||
+                            feature.properties.name ||
+                            feature.properties.NAME ||
+                            "Country";
+
+                        // Ülke adı
+                        layer.bindTooltip(countryName, {
+                            sticky: true,
+                            direction: "top"
+                        });
+
+                        // Üzerine gelince renk değişsin
+                        layer.on("mouseover", event => {
+                            event.target.setStyle({
+                                weight: 2,
+                                color: "#b99a69",
+                                fillOpacity: 0.25
+                            });
+                        });
+
+                        // Mouse çekilince eski haline dönsün
+                        layer.on("mouseout", event => {
+                            countriesLayer.resetStyle(event.target);
+                        });
+
+                        // Tıklayınca ülke adı göster
+                        layer.on("click", () => {
+                            layer.bindPopup(countryName).openPopup();
+                        });
+                    }
+
+                }).addTo(worldMap);
+
+                countriesLayer.bringToBack();
+
+            })
+            .catch(error => {
+                console.error("Country borders error:", error);
+            });
+
+        // Destinasyon markerları
         const markerGroup = L.markerClusterGroup({
             showCoverageOnHover: false,
             spiderfyOnMaxZoom: true,
@@ -83,15 +155,18 @@
         const searchInput = document.getElementById("mapSearch");
         const regionFilter = document.getElementById("mapRegionFilter");
         const mapStatus = document.getElementById("mapStatus");
-        const languageSwitcher = document.getElementById("languageSwitcher");
+        const languageSwitcher =
+            document.getElementById("languageSwitcher");
 
         function getLanguage() {
-            return languageSwitcher && languageSwitcher.value === "tr"
+            return languageSwitcher &&
+                languageSwitcher.value === "tr"
                 ? "tr"
                 : "en";
         }
 
         function addDetailRow(container, label, value) {
+
             if (!value) return;
 
             const row = document.createElement("div");
@@ -121,6 +196,7 @@
             if (destination.image_url) {
 
                 const image = document.createElement("img");
+
                 image.src = destination.image_url;
                 image.alt = destination.destination_name || "";
                 image.loading = "lazy";
@@ -139,6 +215,7 @@
             } else {
 
                 const noImage = document.createElement("div");
+
                 noImage.textContent = t.noImage;
                 noImage.style.padding = "25px";
                 noImage.style.background = "#eee9df";
@@ -149,6 +226,7 @@
             }
 
             const title = document.createElement("h3");
+
             title.textContent = destination.destination_name || "";
             title.style.margin = "12px 0 5px";
             title.style.fontSize = "18px";
@@ -157,7 +235,10 @@
             content.appendChild(title);
 
             const country = document.createElement("div");
-            country.textContent = `${t.country}: ${destination.country || "-"}`;
+
+            country.textContent =
+                `${t.country}: ${destination.country || "-"}`;
+
             country.style.fontSize = "13px";
 
             content.appendChild(country);
@@ -168,30 +249,56 @@
                 regionNames[destination.region]?.[language] || null
             );
 
-            addDetailRow(content, t.climate, destination.climate);
-            addDetailRow(content, t.budget, destination.budget_level);
-            addDetailRow(content, t.season, destination.best_season);
+            addDetailRow(
+                content,
+                t.climate,
+                destination.climate
+            );
+
+            addDetailRow(
+                content,
+                t.budget,
+                destination.budget_level
+            );
+
+            addDetailRow(
+                content,
+                t.season,
+                destination.best_season
+            );
 
             if (destination.description) {
 
-                const descriptionTitle = document.createElement("div");
-                descriptionTitle.textContent = t.descriptionLabel;
+                const descriptionTitle =
+                    document.createElement("div");
+
+                descriptionTitle.textContent =
+                    t.descriptionLabel;
+
                 descriptionTitle.style.fontWeight = "bold";
                 descriptionTitle.style.marginTop = "12px";
                 descriptionTitle.style.fontSize = "13px";
 
-                const description = document.createElement("p");
-                description.textContent = destination.description;
+                const description =
+                    document.createElement("p");
+
+                description.textContent =
+                    destination.description;
+
                 description.style.fontSize = "13px";
                 description.style.lineHeight = "1.5";
                 description.style.margin = "5px 0";
 
-                content.append(descriptionTitle, description);
+                content.append(
+                    descriptionTitle,
+                    description
+                );
             }
 
             if (destination.source_page) {
 
                 const source = document.createElement("a");
+
                 source.href = destination.source_page;
                 source.target = "_blank";
                 source.rel = "noopener noreferrer";
@@ -203,22 +310,32 @@
                 content.appendChild(source);
             }
 
-            if (destination.image_author || destination.image_license) {
+            if (
+                destination.image_author ||
+                destination.image_license
+            ) {
 
-                const attribution = document.createElement("div");
+                const attribution =
+                    document.createElement("div");
+
                 attribution.style.fontSize = "11px";
                 attribution.style.color = "#777";
                 attribution.style.marginTop = "8px";
 
                 if (destination.image_author) {
+
                     attribution.textContent =
                         `${t.photographer}: ${destination.image_author}`;
                 }
 
                 if (destination.image_license) {
-                    const license = document.createElement("div");
+
+                    const license =
+                        document.createElement("div");
+
                     license.textContent =
                         `${t.license}: ${destination.image_license}`;
+
                     attribution.appendChild(license);
                 }
 
@@ -233,31 +350,43 @@
             const language = getLanguage();
             const t = mapTranslations[language];
 
-            const searchTerm = searchInput.value.trim().toLocaleLowerCase();
+            const searchTerm =
+                searchInput.value.trim().toLocaleLowerCase();
+
             const selectedRegion = regionFilter.value;
 
             markerGroup.clearLayers();
 
-            const filtered = allDestinations.filter(destination => {
+            const filtered = allDestinations.filter(
+                destination => {
 
-                const name = (destination.destination_name || "").toLocaleLowerCase();
-                const country = (destination.country || "").toLocaleLowerCase();
+                    const name =
+                        (destination.destination_name || "")
+                        .toLocaleLowerCase();
 
-                const matchesSearch =
-                    name.includes(searchTerm) ||
-                    country.includes(searchTerm);
+                    const country =
+                        (destination.country || "")
+                        .toLocaleLowerCase();
 
-                const matchesRegion =
-                    selectedRegion === "all" ||
-                    destination.region === selectedRegion;
+                    const matchesSearch =
+                        name.includes(searchTerm) ||
+                        country.includes(searchTerm);
 
-                return matchesSearch && matchesRegion;
-            });
+                    const matchesRegion =
+                        selectedRegion === "all" ||
+                        destination.region === selectedRegion;
+
+                    return matchesSearch && matchesRegion;
+                }
+            );
 
             filtered.forEach(destination => {
 
                 const marker = L.circleMarker(
-                    [destination.latitude, destination.longitude],
+                    [
+                        destination.latitude,
+                        destination.longitude
+                    ],
                     {
                         radius: 6,
                         color: "#fffdf8",
@@ -267,16 +396,20 @@
                     }
                 );
 
-                marker.bindPopup(createPopup(destination), {
-                    maxWidth: 300
-                });
+                marker.bindPopup(
+                    createPopup(destination),
+                    {
+                        maxWidth: 300
+                    }
+                );
 
                 markerGroup.addLayer(marker);
             });
 
-            mapStatus.textContent = filtered.length === 0
-                ? t.noResults
-                : `${filtered.length.toLocaleString()} ${t.loaded}`;
+            mapStatus.textContent =
+                filtered.length === 0
+                    ? t.noResults
+                    : `${filtered.length.toLocaleString()} ${t.loaded}`;
         }
 
         function updateMapLanguage() {
@@ -284,51 +417,80 @@
             const language = getLanguage();
             const t = mapTranslations[language];
 
-            document.getElementById("mapEyebrow").textContent = t.eyebrow;
-            document.getElementById("mapTitle").textContent = t.title;
-            document.getElementById("mapDescription").textContent = t.description;
+            document.getElementById("mapEyebrow").textContent =
+                t.eyebrow;
+
+            document.getElementById("mapTitle").textContent =
+                t.title;
+
+            document.getElementById("mapDescription").textContent =
+                t.description;
 
             searchInput.placeholder = t.search;
+
             regionFilter.options[0].textContent = t.all;
 
-            Object.entries(regionNames).forEach(([code, names], index) => {
-                regionFilter.options[index + 1].textContent = names[language];
-            });
+            Object.entries(regionNames).forEach(
+                ([code, names], index) => {
+
+                    regionFilter.options[index + 1].textContent =
+                        names[language];
+                }
+            );
 
             filterDestinations();
         }
 
         async function loadDestinations() {
 
-            mapStatus.textContent = mapTranslations[getLanguage()].loading;
+            mapStatus.textContent =
+                mapTranslations[getLanguage()].loading;
 
             try {
 
-                const response = await fetch("/api/destinations/map");
+                const response =
+                    await fetch("/api/destinations/map");
+
                 const data = await response.json();
 
                 if (!response.ok || !data.success) {
-                    throw new Error(data.message || "Map request failed.");
+                    throw new Error(
+                        data.message || "Map request failed."
+                    );
                 }
 
-                allDestinations = Array.isArray(data.destinations)
-                    ? data.destinations
-                    : [];
+                allDestinations =
+                    Array.isArray(data.destinations)
+                        ? data.destinations
+                        : [];
 
                 filterDestinations();
 
             } catch (error) {
 
                 console.error("World map error:", error);
-                mapStatus.textContent = mapTranslations[getLanguage()].error;
+
+                mapStatus.textContent =
+                    mapTranslations[getLanguage()].error;
             }
         }
 
-        searchInput.addEventListener("input", filterDestinations);
-        regionFilter.addEventListener("change", filterDestinations);
+        searchInput.addEventListener(
+            "input",
+            filterDestinations
+        );
+
+        regionFilter.addEventListener(
+            "change",
+            filterDestinations
+        );
 
         if (languageSwitcher) {
-            languageSwitcher.addEventListener("change", updateMapLanguage);
+
+            languageSwitcher.addEventListener(
+                "change",
+                updateMapLanguage
+            );
         }
 
         updateMapLanguage();
@@ -337,6 +499,7 @@
         setTimeout(() => {
             worldMap.invalidateSize();
         }, 300);
+
     }
 
 })();
