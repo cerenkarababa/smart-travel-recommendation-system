@@ -103,7 +103,7 @@ Database schema files are located in the `db/` directory.
 ## Project Structure
 
 ```text
-smart-travel-project/
+smart-travel-recommendation-system/
 ├── app/
 │   ├── auth.py
 │   ├── routes.py
@@ -127,7 +127,6 @@ smart-travel-project/
 │   └── create_auth_accounts.sql
 ├── models/
 │   ├── random_forest_model.joblib
-│   └── random_forest_model_backup.joblib
 ├── scripts/
 │   ├── inspect_dataset.py
 │   └── import_dataset.py
