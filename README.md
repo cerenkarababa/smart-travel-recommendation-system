@@ -149,8 +149,8 @@ smart-travel-project/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/cerenkarababa/smart-travel-project.git
-cd smart-travel-project
+git clone https://github.com/cerenkarababa/smart-travel-recommendation-system.git
+cd smart-travel-recommendation-system
 ```
 
 ### 2. Create a Virtual Environment
