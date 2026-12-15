@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import joblib
@@ -105,82 +104,62 @@ def select_balanced_recommendations(
     selected_regions=None,
     limit=10
 ):
-    """
-    Select recommendations fairly across selected regions.
-
-    The model probabilities are not changed.
-    Only the number of recommendations per region is balanced.
-    """
+    """Select high-scoring recommendations with country diversity."""
 
     if candidates.empty:
         return candidates.copy()
 
+    candidates = candidates.sort_values(
+        by="predicted_probability",
+        ascending=False
+    ).copy()
+
     if not selected_regions:
-        return (
-            candidates.sort_values(
+        return candidates.head(limit).copy()
+
+    # Keep country diversity while drawing from the selected regions.
+    country_groups = []
+    candidates["_country_group"] = (
+        candidates["country"]
+        .fillna("Unknown")
+        .astype(str)
+    )
+
+    for _, group in candidates.groupby("_country_group", sort=False):
+        country_groups.append(
+            group.sort_values(
                 by="predicted_probability",
                 ascending=False
             )
-            .head(limit)
-            .copy()
         )
 
-    selected_regions = list(dict.fromkeys(selected_regions))
-
-    region_count = len(selected_regions)
-
-    base_quota = limit // region_count
-    remainder = limit % region_count
-
-    selected_groups = []
-
-    for index, region in enumerate(selected_regions):
-
-        quota = base_quota
-
-        if index < remainder:
-            quota += 1
-
-        region_candidates = candidates[
-            candidates["region"] == region
-        ].sort_values(
-            by="predicted_probability",
-            ascending=False
-        )
-
-        selected_groups.append(
-            region_candidates.head(quota)
-        )
-
-    balanced = pd.concat(
-        selected_groups,
-        ignore_index=True
+    # Order countries by their highest model score.
+    country_groups.sort(
+        key=lambda group: group["predicted_probability"].max(),
+        reverse=True
     )
 
-    if len(balanced) < limit:
+    selected_rows = []
+    max_rows = max(len(group) for group in country_groups)
 
-        remaining_candidates = candidates[
-            ~candidates["destination_id"].isin(
-                balanced["destination_id"]
-            )
-        ]
+    # Round-robin: first pick one per country, then additional destinations.
+    for round_index in range(max_rows):
+        for group in country_groups:
+            if round_index < len(group):
+                selected_rows.append(group.iloc[round_index])
+                if len(selected_rows) >= limit:
+                    break
+        if len(selected_rows) >= limit:
+            break
 
-        remaining_candidates = remaining_candidates.sort_values(
-            by="predicted_probability",
-            ascending=False
-        )
-
-        needed = limit - len(balanced)
-
-        extra = remaining_candidates.head(needed)
-
-        balanced = pd.concat(
-            [balanced, extra],
-            ignore_index=True
-        )
+    recommendations = pd.DataFrame(selected_rows)
+    recommendations = recommendations.drop(
+        columns=["_country_group"],
+        errors="ignore"
+    )
 
     return (
-        balanced.sort_values(
+        recommendations.sort_values(
             by="predicted_probability",
             ascending=False
         )
