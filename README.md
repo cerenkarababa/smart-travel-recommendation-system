@@ -182,7 +182,7 @@ Update the database credentials and application secret key in `.env`.
 - Keep `FLASK_DEBUG=0` outside local development. The application defaults to debug mode being disabled.
 - Keep `COOKIE_SECURE=false` only for local HTTP development. Set `COOKIE_SECURE=true` when serving the application over HTTPS.
 
-Do not share or commit the `.env` file. The repository's `.gitignore` excludes it. Do not put real credentials, API keys, or database dumps in public commits. Raw datasets and generated processed data are excluded by default. The existing trained model file is intentionally tracked in the current repository; review any future model artifacts before committing them.
+Do not share or commit the `.env` file. The repository's `.gitignore` excludes `.env` and other local `.env.*` files while allowing the safe `.env.example` template. Do not put real credentials, API keys, or database dumps in public commits. Raw datasets and generated processed data are excluded by default. The existing trained model file is intentionally tracked in the current repository; review any future model artifacts before committing them.
 
 ### 5. Start PostgreSQL
 
