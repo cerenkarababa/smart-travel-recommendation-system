@@ -56,7 +56,7 @@ flowchart TD
 
 The project uses the Stravl travel preference dataset.
 
-The dataset contains user travel preferences and destination-related information used for preprocessing and machine learning model training.
+The dataset contains user travel preferences and destination-related information used for preprocessing and machine learning model training. Raw dataset files are excluded from version control; obtain them from the dataset source and place them in `data/raw/` before running the preprocessing and training steps.
 
 Dataset source:
 [Stravl-Data GitHub Repository](https://github.com/Stravl/Stravl-Data)
@@ -79,6 +79,8 @@ A Random Forest Classifier was trained using the processed travel preference dat
 | Accuracy | 65.15% |
 
 The trained model is saved using joblib.
+
+The trained model artifact is not included in the public repository. After preparing the processed data and training the model, place the generated file at the path shown below.
 
 Model version: `random_forest_v1`
 
@@ -173,9 +175,14 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-Configure the database credentials and application secret key in `.env`.
+Update the database credentials and application secret key in `.env`.
 
-Do not share or commit the `.env` file.
+- Replace `SECRET_KEY` with a long, random value. Never use the example value in a deployed environment.
+- Set a strong, unique `POSTGRES_PASSWORD` and keep the password in sync with `DATABASE_URL`.
+- Keep `FLASK_DEBUG=0` outside local development. The application defaults to debug mode being disabled.
+- Keep `COOKIE_SECURE=false` only for local HTTP development. Set `COOKIE_SECURE=true` when serving the application over HTTPS.
+
+Do not share or commit the `.env` file. The repository's `.gitignore` excludes it. Do not put real credentials, API keys, database dumps, raw datasets, or trained model artifacts in public commits.
 
 ### 5. Start PostgreSQL
 
@@ -201,7 +208,7 @@ The training pipeline is implemented in:
 
 `app/train_model.py`
 
-The trained model is saved in the `models/` directory and used by the recommendation system.
+The trained model is saved in the `models/` directory and used by the recommendation system. Model artifacts are excluded from version control, so generate the model locally before running recommendation features that depend on it.
 
 ## Academic Project
 
