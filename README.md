@@ -80,7 +80,7 @@ A Random Forest Classifier was trained using the processed travel preference dat
 
 The trained model is saved using joblib.
 
-The trained model artifact is not included in the public repository. After preparing the processed data and training the model, place the generated file at the path shown below.
+The trained Random Forest model artifact is currently included in this repository at the path shown below. The processed feature data (`data/processed/training_data.joblib`) is generated locally by the preprocessing step and is intentionally excluded from version control. The recommendation API needs this processed file to load the feature encoder before generating recommendations.
 
 Model version: `random_forest_v1`
 
@@ -182,7 +182,7 @@ Update the database credentials and application secret key in `.env`.
 - Keep `FLASK_DEBUG=0` outside local development. The application defaults to debug mode being disabled.
 - Keep `COOKIE_SECURE=false` only for local HTTP development. Set `COOKIE_SECURE=true` when serving the application over HTTPS.
 
-Do not share or commit the `.env` file. The repository's `.gitignore` excludes it. Do not put real credentials, API keys, database dumps, raw datasets, or trained model artifacts in public commits.
+Do not share or commit the `.env` file. The repository's `.gitignore` excludes it. Do not put real credentials, API keys, or database dumps in public commits. Raw datasets and generated processed data are excluded by default. The existing trained model file is intentionally tracked in the current repository; review any future model artifacts before committing them.
 
 ### 5. Start PostgreSQL
 
@@ -208,7 +208,7 @@ The training pipeline is implemented in:
 
 `app/train_model.py`
 
-The trained model is saved in the `models/` directory and used by the recommendation system. Model artifacts are excluded from version control, so generate the model locally before running recommendation features that depend on it.
+The trained model is saved in the `models/` directory and used by the recommendation system. The current model file is tracked in this repository. The generated processed data file (`data/processed/training_data.joblib`) is excluded from version control and must be created locally before using recommendation features. Run `python app/data_preprocessing.py` after the source data has been imported into PostgreSQL. To retrain the model, run `python app/train_model.py`.
 
 ## Academic Project
 
